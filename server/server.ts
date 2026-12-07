@@ -35,11 +35,14 @@ app.use(passport.initialize())
 app.use(authRoutes)
 
 app.use((req: Request, _res: Response, next: NextFunction) => {
-  const hasBody = req.body && Object.keys(req.body).length > 0
+  const hasBody =
+    req.body && Object.keys(req.body).length > 0 && !req.originalUrl.startsWith('/auth')
   const body = hasBody ? ` ${JSON.stringify(req.body)}` : ''
   logger.info(`${req.method} ${req.originalUrl}${body}`)
   next()
 })
+
+app.use(['/health', '/api'], passport.authenticate('jwt', { session: false }))
 
 app.get('/health', (_req: Request, res: Response) => res.json({ ok: true }))
 
